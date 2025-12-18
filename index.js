@@ -13,6 +13,10 @@ const connection = mysql.createConnection({
   database: 'db_hair_planner'
 });
 
+
+
+
+
 app.listen(port, () => {
   connection.connect(err => {
     if (err) {
@@ -110,6 +114,35 @@ app.get('/usuarios', (req, res) => {
     }
   });
 });
+
+
+app.put('/usuario/questionario', (req, res) => {
+  const data = req.body;
+
+  if (!data || Object.keys(data).length == 0) {
+    return res.status(400).json({ error: 'requisição veio vazia' });
+  }
+/*
+
+UPDATE tbusuario SET = ? ORDER BY id DESC LIMIT 1;
+
+*/
+
+  const consultaSql = "UPDATE tbusuario SET ? WHERE id = (SELECT MAX(id) FROM tbusuario)";
+
+  connection.query(consultaSql, data, (error, result) => {
+
+    if (error) {
+      console.error('Erro ao atualizar dados: ' + error.stack);
+      return res.status(500).json({ error: 'Erro ao atualizar dados' });
+    }
+
+    res.status(201).json({ id: result.insertId, ...data });
+  });
+});
+
+
+
 
 app.get('/usuario/:id', (req, res) => {
   const id = +req.params.id;
